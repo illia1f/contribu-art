@@ -131,7 +131,6 @@
   --shadow-2xl: var(--shadow-2xl);
 }
 
-/* Base styles */
 html {
   background-color: var(--background);
   color: var(--foreground);
@@ -139,31 +138,43 @@ html {
 
 body {
   font-family: var(--font-sans);
-  min-height: 100vh;
+  min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar (fallback for native scroll containers like tables/dropdowns) */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--border);
-  border-radius: 4px;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--muted-foreground);
 }
 
-/* Selection */
+/* Smooth scroll-edge fade driven by Base UI ScrollArea overflow CSS vars */
+.scroll-fade-y {
+  --scroll-fade-top: min(var(--scroll-area-overflow-y-start, 0px), 24px);
+  --scroll-fade-bottom: min(var(--scroll-area-overflow-y-end, 0px), 24px);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--scroll-fade-top),
+    #000 calc(100% - var(--scroll-fade-bottom)),
+    transparent
+  );
+}
+
 ::selection {
   background-color: var(--secondary);
   color: var(--foreground);

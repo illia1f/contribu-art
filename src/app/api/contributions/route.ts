@@ -1,83 +1,31 @@
-import { auth } from "@/lib/auth";
-import { graphql } from "@octokit/graphql";
 import { NextResponse } from "next/server";
-
-export interface ContributionDay {
-  date: string;
-  contributionCount: number;
-  contributionLevel:
-    | "NONE"
-    | "FIRST_QUARTILE"
-    | "SECOND_QUARTILE"
-    | "THIRD_QUARTILE"
-    | "FOURTH_QUARTILE";
-}
-
-export interface ContributionWeek {
-  contributionDays: ContributionDay[];
-}
-
-export interface ContributionCalendar {
-  totalContributions: number;
-  weeks: ContributionWeek[];
-}
-
-interface GraphQLResponse {
-  user: {
-    contributionsCollection: {
-      contributionCalendar: ContributionCalendar;
-    };
-  };
-}
+import { requireGitHubSession } from "@/server/auth";
+import { fetchUserContributions } from "@/server/github/contributions";
 
 export async function GET(request: Request) {
-  const session = await auth();
-
-  if (!session?.accessToken || !session?.username) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, errorResponse } = await requireGitHubSession();
+  if (errorResponse) return errorResponse;
 
   const { searchParams } = new URL(request.url);
-  const year = parseInt(
-    searchParams.get("year") || String(new Date().getFullYear())
-  );
+  const rawYear = searchParams.get("year");
+  const currentYear = new Date().getFullYear();
+  const year =
+    rawYear === null || rawYear.trim() === "" ? currentYear : Number(rawYear);
 
-  const graphqlWithAuth = graphql.defaults({
-    headers: {
-      authorization: `token ${session.accessToken}`,
-    },
-  });
+  if (!Number.isInteger(year) || year < 2000 || year > currentYear + 1) {
+    return NextResponse.json(
+      { error: "Invalid year parameter" },
+      { status: 400 }
+    );
+  }
 
   try {
-    const response = await graphqlWithAuth<GraphQLResponse>(
-      `
-      query($username: String!, $from: DateTime!, $to: DateTime!) {
-        user(login: $username) {
-          contributionsCollection(from: $from, to: $to) {
-            contributionCalendar {
-              totalContributions
-              weeks {
-                contributionDays {
-                  date
-                  contributionCount
-                  contributionLevel
-                }
-              }
-            }
-          }
-        }
-      }
-    `,
-      {
-        username: session.username,
-        from: `${year}-01-01T00:00:00Z`,
-        to: `${year}-12-31T23:59:59Z`,
-      }
+    const calendar = await fetchUserContributions(
+      session.accessToken,
+      session.username,
+      year
     );
-
-    return NextResponse.json(
-      response.user.contributionsCollection.contributionCalendar
-    );
+    return NextResponse.json(calendar);
   } catch (error) {
     console.error("Error fetching contributions:", error);
     return NextResponse.json(

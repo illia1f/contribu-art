@@ -1,10 +1,5 @@
-import type { ContributionCalendar } from "@/app/api/contributions/route";
+import type { ContributionCalendar } from "@/types/contributions";
 
-/**
- * Fetches contribution data for a specific year
- * @param year - The year to fetch contributions for
- * @returns Promise resolving to contribution calendar data
- */
 export async function fetchContributions(
   year: number
 ): Promise<ContributionCalendar> {

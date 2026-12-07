@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import type { ContributionWeek } from "@/components/ContributionGraph";
 import { fetchContributions } from "@/services/contributions";
+import type { ContributionWeek } from "@/types/contributions";
 import { useAsyncResource } from "./useAsyncResource";
 
 const EMPTY_WEEKS: ContributionWeek[] = [];

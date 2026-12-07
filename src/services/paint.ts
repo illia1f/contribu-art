@@ -1,24 +1,8 @@
-interface PaintCell {
-  date: string;
-  intensity: number;
-  existingCount: number;
-}
-
-interface PaintRequest {
-  owner: string;
-  repo: string;
-  cells: PaintCell[];
-  incremental: boolean;
-}
-
-interface PaintProgress {
-  progress: number;
-  total: number;
-  message: string;
-  done?: boolean;
-}
-
-type PaintProgressCallback = (progress: PaintProgress) => void;
+import type {
+  PaintProgress,
+  PaintProgressCallback,
+  PaintRequest,
+} from "@/types/paint";
 
 /**
  * Paints contributions to a repository
@@ -57,33 +41,48 @@ export async function paintContributions(
     throw new Error("No response stream");
   }
 
+  let buffer = "";
+
+  const processLine = (rawLine: string): boolean => {
+    const line = rawLine.trimEnd();
+    if (!line.startsWith("data: ")) return false;
+
+    try {
+      const data: PaintProgress = JSON.parse(line.slice(6));
+      if (onProgress) {
+        onProgress(data);
+      }
+      return Boolean(data.done);
+    } catch (parseError) {
+      console.warn("Failed to parse SSE event:", {
+        line: line.substring(0, 100),
+        error:
+          parseError instanceof Error ? parseError.message : String(parseError),
+      });
+      return false;
+    }
+  };
+
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
 
-    const chunk = decoder.decode(value);
-    const lines = chunk.split("\n");
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
 
     for (const line of lines) {
-      if (line.startsWith("data: ")) {
-        try {
-          const data: PaintProgress = JSON.parse(line.slice(6));
-          if (onProgress) {
-            onProgress(data);
-          }
-          if (data.done) {
-            return;
-          }
-        } catch (parseError) {
-          // Log parse errors for debugging but don't break the stream
-          console.warn("Failed to parse SSE event:", {
-            line: line.substring(0, 100),
-            error:
-              parseError instanceof Error
-                ? parseError.message
-                : String(parseError),
-          });
-        }
+      if (processLine(line)) {
+        return;
+      }
+    }
+  }
+
+  buffer += decoder.decode();
+  if (buffer.length > 0) {
+    for (const line of buffer.split("\n")) {
+      if (processLine(line)) {
+        return;
       }
     }
   }
