@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import type { Repository } from "@/app/api/repos/route";
 import { fetchRepositories } from "@/services/repos";
+import type { Repository } from "@/types/repos";
 import { useAsyncResource } from "./useAsyncResource";
 
 const EMPTY_REPOS: Repository[] = [];

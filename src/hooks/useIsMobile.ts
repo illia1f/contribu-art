@@ -20,13 +20,6 @@ function getServerSnapshot() {
   return false;
 }
 
-/**
- * Hook to detect if the current viewport is mobile-sized.
- * Returns true if the viewport width is less than 768px (Tailwind's md breakpoint).
- *
- * Uses useSyncExternalStore so the correct value is read during the initial
- * render instead of after a mount-only effect (avoids an extra render).
- */
 export function useIsMobile() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

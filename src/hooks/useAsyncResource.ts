@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 /**
@@ -13,16 +13,25 @@ export function useAsyncResource<T>(
 ) {
   const [data, setData] = useState<T>(initial);
   const [isLoading, setIsLoading] = useState(false);
+  const requestIdRef = useRef(0);
 
   const refetch = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     setIsLoading(true);
     try {
-      setData(await fetcher());
+      const result = await fetcher();
+      if (requestId === requestIdRef.current) {
+        setData(result);
+      }
     } catch (error) {
-      console.error(`${errorMessage}:`, error);
-      toast.error(errorMessage);
+      if (requestId === requestIdRef.current) {
+        console.error(`${errorMessage}:`, error);
+        toast.error(errorMessage);
+      }
     } finally {
-      setIsLoading(false);
+      if (requestId === requestIdRef.current) {
+        setIsLoading(false);
+      }
     }
   }, [fetcher, errorMessage]);
 
@@ -31,6 +40,9 @@ export function useAsyncResource<T>(
       await refetch();
     };
     load();
+    return () => {
+      requestIdRef.current += 1;
+    };
   }, [refetch]);
 
   return { data, setData, isLoading, refetch };

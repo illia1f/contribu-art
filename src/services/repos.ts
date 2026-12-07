@@ -1,9 +1,5 @@
-import type { Repository } from "@/app/api/repos/route";
+import type { Repository } from "@/types/repos";
 
-/**
- * Fetches all repositories for the authenticated user
- * @returns Promise resolving to an array of repositories
- */
 export async function fetchRepositories(): Promise<Repository[]> {
   const res = await fetch("/api/repos", {
     cache: "no-store",
@@ -19,12 +15,6 @@ export async function fetchRepositories(): Promise<Repository[]> {
   return res.json();
 }
 
-/**
- * Creates a new repository
- * @param name - Repository name
- * @param isPrivate - Whether the repository should be private
- * @returns Promise resolving to the created repository
- */
 export async function createRepository(
   name: string,
   isPrivate: boolean = false
