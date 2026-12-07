@@ -13,9 +13,6 @@ const baseKeywords = [
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://contribu.art";
 
-/**
- * Base metadata shared across all pages
- */
 export const baseMetadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
@@ -69,9 +66,6 @@ function createMetadata(overrides: Partial<Metadata>): Metadata {
   };
 }
 
-/**
- * Home/Dashboard page metadata
- */
 export const homeMetadata: Metadata = createMetadata({
   title: "Home",
   description:
@@ -79,9 +73,6 @@ export const homeMetadata: Metadata = createMetadata({
   keywords: [...baseKeywords, "dashboard", "paint", "graph editor"],
 });
 
-/**
- * Auth/Sign In page metadata
- */
 export const authMetadata: Metadata = createMetadata({
   title: "Sign In",
   description:
