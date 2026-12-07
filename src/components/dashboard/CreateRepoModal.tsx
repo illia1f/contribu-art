@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { cn } from "@/lib/utils";
-import type { Repository } from "@/app/api/repos/route";
 import { createRepository } from "@/services/repos";
+import type { Repository } from "@/types/repos";
 
 interface CreateRepoModalProps {
   isOpen: boolean;
@@ -28,7 +28,6 @@ export function CreateRepoModal({
     if (!isCreating) onClose();
   });
 
-  // Close on Escape key
   useEffect(() => {
     if (!isOpen) return;
 
@@ -47,7 +46,6 @@ export function CreateRepoModal({
 
     try {
       const data = await createRepository(repoName, isPrivate);
-      // Success - call onSuccess callback
       onSuccess(data);
     } catch (err) {
       setError(
@@ -63,7 +61,6 @@ export function CreateRepoModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
       <button
         type="button"
         aria-label="Close dialog"
@@ -72,9 +69,7 @@ export function CreateRepoModal({
         className="absolute inset-0 bg-black/80 backdrop-blur-sm disabled:cursor-default"
       />
 
-      {/* Modal */}
       <div className="bg-surface-raised border-border relative mx-4 w-full max-w-md rounded-xl border p-8 shadow-2xl">
-        {/* Header */}
         <div className="mb-6 flex items-center gap-3">
           <div className="bg-accent/20 flex h-10 w-10 items-center justify-center rounded-full">
             <span className="text-xl">+</span>
@@ -82,9 +77,7 @@ export function CreateRepoModal({
           <h2 className="text-text text-xl font-bold">Create New Repository</h2>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Repository Name */}
           <div>
             <label
               htmlFor="repo-name"
@@ -118,7 +111,6 @@ export function CreateRepoModal({
             </p>
           </div>
 
-          {/* Privacy Toggle */}
           <div className="flex items-center gap-3">
             <input
               id="repo-private"
@@ -137,14 +129,12 @@ export function CreateRepoModal({
             </label>
           </div>
 
-          {/* Error Message */}
           {error && (
             <div className="bg-danger/10 border-danger/20 rounded-lg border p-3">
               <p className="text-danger text-sm">{error}</p>
             </div>
           )}
 
-          {/* Actions */}
           <div className="flex gap-3 pt-4">
             <button
               type="button"

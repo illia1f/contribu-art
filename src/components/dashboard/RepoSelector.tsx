@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@/lib/utils";
-import type { Repository } from "@/app/api/repos/route";
 import { Combobox } from "@base-ui/react/combobox";
-import { ChevronDownIcon } from "@/components/icons/ChevronDownIcon";
 import { CheckIcon } from "@/components/icons/CheckIcon";
+import { ChevronDownIcon } from "@/components/icons/ChevronDownIcon";
+import { cn } from "@/lib/utils";
+import type { Repository } from "@/types/repos";
 
 interface RepoSelectorProps {
   repositories: Repository[];
@@ -24,10 +24,8 @@ export function RepoSelector({
 }: RepoSelectorProps) {
   const [open, setOpen] = useState(false);
 
-  // Create items array for Combobox (using full_name as value)
   const items = repositories.map((repo) => repo.full_name);
 
-  // Custom filter function to search by name or full_name
   const filter = (itemValue: string, query: string) => {
     if (!query.trim()) return true;
     const repo = repositories.find((r) => r.full_name === itemValue);
@@ -39,7 +37,6 @@ export function RepoSelector({
     );
   };
 
-  // Convert item value (full_name) to display label (name)
   const itemToStringLabel = (itemValue: string) => {
     const repo = repositories.find((r) => r.full_name === itemValue);
     return repo ? `${repo.name}${repo.private ? " 🔒" : ""}` : itemValue;
@@ -72,7 +69,7 @@ export function RepoSelector({
             type="button"
             onClick={onCreateClick}
             className={cn(
-              "text-accent hover:text-accent/80 text-xs font-medium",
+              "text-accent hover:text-accent/80 focus-visible:ring-ring/50 cursor-pointer rounded px-1 py-0.5 text-xs font-medium outline-none focus-visible:ring-2",
               "transition-colors"
             )}
           >
@@ -96,8 +93,8 @@ export function RepoSelector({
             id="repo-combobox-input"
             placeholder="Search repositories..."
             className={cn(
-              "w-full rounded-md px-3 py-2 pr-10",
-              "bg-popover border-border border",
+              "w-full rounded-md px-3 py-2 pr-9",
+              "bg-card border-border hover:border-muted-foreground/40 border transition-colors",
               "text-foreground text-sm",
               "focus:ring-ring/50 focus:border-ring focus:ring-2 focus:outline-none",
               "placeholder:text-muted-foreground"
@@ -105,14 +102,19 @@ export function RepoSelector({
           />
           <Combobox.Trigger
             className={cn(
-              "absolute right-2",
+              "absolute right-2 flex cursor-pointer items-center justify-center rounded p-0.5",
               "text-muted-foreground",
               "hover:text-foreground",
-              "focus:outline-none"
+              "focus-visible:ring-ring/50 focus:outline-none focus-visible:ring-2"
             )}
             aria-label="Open popup"
           >
-            <ChevronDownIcon className="h-4 w-4" />
+            <ChevronDownIcon
+              className={cn(
+                "h-4 w-4 transition-transform duration-200",
+                open && "rotate-180"
+              )}
+            />
           </Combobox.Trigger>
         </div>
 
@@ -167,7 +169,7 @@ export function RepoSelector({
           </Combobox.Positioner>
         </Combobox.Portal>
       </Combobox.Root>
-      <p className="text-muted-foreground text-[10px]">
+      <p className="text-muted-foreground text-xs">
         Commits will be pushed here
       </p>
     </div>

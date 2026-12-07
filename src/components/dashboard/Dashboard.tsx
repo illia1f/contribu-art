@@ -1,26 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { ConfigurationPanel } from "./ConfigurationPanel";
-import { ResultsPanel } from "./ResultsPanel";
-import { MobileTabSwitcher, type TabType } from "./MobileTabSwitcher";
-import { ProgressModal } from "./ProgressModal";
-import { CreateRepoModal } from "./CreateRepoModal";
 import type { Session } from "next-auth";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { DashboardDataProvider } from "@/providers/DashboardDataProvider";
+import { DashboardDataProvider } from "@/providers/dashboard/DashboardDataProvider";
 import {
   DashboardEditorProvider,
   useDashboardEditor,
-} from "@/providers/DashboardEditorProvider";
-import {
-  DashboardSelectionProvider,
-  useDashboardSelection,
-} from "@/providers/DashboardSelectionProvider";
+} from "@/providers/dashboard/DashboardEditorProvider";
 import {
   DashboardPaintProvider,
   useDashboardPaint,
-} from "@/providers/DashboardPaintProvider";
+} from "@/providers/dashboard/DashboardPaintProvider";
+import {
+  DashboardSelectionProvider,
+  useDashboardSelection,
+} from "@/providers/dashboard/DashboardSelectionProvider";
+import { ConfigurationPanel } from "./ConfigurationPanel";
+import { CreateRepoModal } from "./CreateRepoModal";
+import { MobileTabSwitcher, type TabType } from "./MobileTabSwitcher";
+import { ProgressModal } from "./ProgressModal";
+import { ResultsPanel } from "./ResultsPanel";
 
 interface DashboardProps {
   session: Session;
@@ -41,7 +42,6 @@ export function Dashboard({ session }: DashboardProps) {
   );
 }
 
-/** Layout shell. Owns the mobile tab state; reads everything else from context. */
 function DashboardShell() {
   const [activeTab, setActiveTab] = useState<TabType>("config");
 
@@ -52,8 +52,16 @@ function DashboardShell() {
     handleRepoCreated,
   } = useDashboardEditor();
   const { selectedCells } = useDashboardSelection();
-  const { isPainting, progress, total, message, isDone, close, viewProfile } =
-    useDashboardPaint();
+  const {
+    isPainting,
+    progress,
+    total,
+    message,
+    isDone,
+    isError,
+    close,
+    viewProfile,
+  } = useDashboardPaint();
 
   return (
     <>
@@ -63,31 +71,36 @@ function DashboardShell() {
         selectedCellCount={selectedCells.size}
       />
 
-      {/* Two-Section Layout */}
-      <div className="flex min-h-[600px] flex-col lg:flex-row">
-        {/* Configuration Section - Left Side */}
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <aside
+          aria-label="Graph settings"
           className={cn(
-            "lg:border-border w-full shrink-0 lg:w-72 lg:border-r lg:pr-6 xl:w-80",
-            // Mobile: show/hide based on active tab
-            activeTab === "config" ? "block" : "hidden lg:block"
+            "lg:border-border min-h-0 w-full flex-1 lg:w-72 lg:flex-none lg:border-r lg:pr-6 xl:w-80",
+            activeTab === "config" ? "flex" : "hidden lg:flex"
           )}
         >
-          <div className="lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100vh-8rem)] lg:flex-col">
-            <ConfigurationPanel />
-          </div>
+          <ConfigurationPanel />
         </aside>
 
-        {/* Preview Section - Right Side (Main Content) */}
-        <main
+        <section
+          aria-label="Graph preview"
           className={cn(
-            "min-w-0 flex-1 lg:pl-6",
-            // Mobile: show/hide based on active tab
-            activeTab === "preview" ? "block" : "hidden lg:block"
+            "min-h-0 min-w-0 flex-1 flex-col lg:pl-6",
+            activeTab === "preview" ? "flex" : "hidden lg:flex"
           )}
         >
-          <ResultsPanel />
-        </main>
+          <ScrollArea
+            fadeEdges
+            className="-mx-1 lg:-mr-3"
+            contentClassName="px-1 pb-2 lg:pr-3"
+            viewportProps={{
+              "aria-label": "Graph preview content",
+              role: "region",
+            }}
+          >
+            <ResultsPanel />
+          </ScrollArea>
+        </section>
       </div>
 
       <CreateRepoModal
@@ -104,6 +117,7 @@ function DashboardShell() {
         total={total}
         message={message}
         isDone={isDone}
+        isError={isError}
         onClose={close}
         onViewProfile={viewProfile}
       />

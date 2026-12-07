@@ -3,8 +3,8 @@
 import { signOut } from "next-auth/react";
 import { GitHubIcon } from "@/components/icons/GitHubIcon";
 import { SignOutIcon } from "@/components/icons/SignOutIcon";
-import { Logo } from "@/components/Logo";
-import { GitHubRepoLink } from "@/components/GitHubRepoLink";
+import { Logo } from "@/components/layout/Logo";
+import { GitHubRepoLink } from "@/components/layout/GitHubRepoLink";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -24,7 +24,7 @@ export function Header({ username, avatarUrl }: HeaderProps) {
 
   return (
     <header className="border-border bg-surface-raised sticky top-0 z-50 w-full border-b">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-2">
+      <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 py-2 sm:px-6 lg:px-8">
         <Logo size={54} withText={!isMobile} variant="simple" />
 
         <div className="flex items-center gap-3">
@@ -45,7 +45,6 @@ export function Header({ username, avatarUrl }: HeaderProps) {
                 sideOffset={8}
                 className="min-w-48"
               >
-                {/* User info section */}
                 <div className="border-border border-b px-3 py-2">
                   <div className="flex items-center gap-3">
                     <Avatar className="border-border bg-surface h-8 w-8 border">
@@ -67,7 +66,6 @@ export function Header({ username, avatarUrl }: HeaderProps) {
                   </div>
                 </div>
 
-                {/* Menu items */}
                 <DropdownMenuItem
                   onClick={() => signOut()}
                   className="text-text-muted hover:bg-surface hover:text-text focus-visible:bg-surface focus-visible:text-text flex cursor-pointer items-center gap-2 px-3 py-2 text-sm transition-colors focus-visible:outline-none"

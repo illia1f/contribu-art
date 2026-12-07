@@ -7,8 +7,8 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { Repository } from "@/app/api/repos/route";
-import type { CommitMode } from "@/components/CommitModeToggle";
+import type { CommitMode } from "@/types/paint";
+import type { Repository } from "@/types/repos";
 import { useDashboardData } from "./DashboardDataProvider";
 
 interface DashboardEditorValue {
@@ -26,12 +26,6 @@ interface DashboardEditorValue {
 
 const DashboardEditorContext = createContext<DashboardEditorValue | null>(null);
 
-/**
- * Owns the editing/config state: target repo, commit mode, and the create-repo
- * modal. Reads `addRepository` from the (outer) data provider to insert a
- * freshly created repo. Selection/brush state lives in the sibling
- * `DashboardSelectionProvider`.
- */
 export function DashboardEditorProvider({
   accountCreatedYear,
   children,
@@ -39,7 +33,7 @@ export function DashboardEditorProvider({
   const { addRepository } = useDashboardData();
 
   const [selectedRepo, setSelectedRepo] = useState<string | null>(null);
-  const [commitMode, setCommitMode] = useState<CommitMode>("transaction");
+  const [commitMode, setCommitMode] = useState<CommitMode>("incremental");
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createModalKey, setCreateModalKey] = useState(0);
 

@@ -1,48 +1,11 @@
 "use client";
 
-import { ContributionGraph } from "./ContributionGraph";
 import { AlertTriangleIcon } from "@/components/icons/AlertTriangleIcon";
+import { CONTRIBUTION_LEVELS } from "@/config/contributions";
+import { useDashboardData } from "@/providers/dashboard/DashboardDataProvider";
+import { useDashboardSelection } from "@/providers/dashboard/DashboardSelectionProvider";
+import { ContributionGraph } from "./ContributionGraph";
 import { TipsPopover } from "./TipsPopover";
-import { useDashboardData } from "@/providers/DashboardDataProvider";
-import { useDashboardSelection } from "@/providers/DashboardSelectionProvider";
-
-const colorLevels = [
-  {
-    level: 0,
-    name: "None",
-    commits: 0,
-    colorClass: "bg-contrib-0",
-    description: "No commits required",
-  },
-  {
-    level: 1,
-    name: "Light",
-    commits: 1,
-    colorClass: "bg-contrib-1",
-    description: "Requires 1-4 commits",
-  },
-  {
-    level: 2,
-    name: "Medium",
-    commits: 5,
-    colorClass: "bg-contrib-2",
-    description: "Requires 5-9 commits",
-  },
-  {
-    level: 3,
-    name: "High",
-    commits: 10,
-    colorClass: "bg-contrib-3",
-    description: "Requires 10-14 commits",
-  },
-  {
-    level: 4,
-    name: "Max",
-    commits: 15,
-    colorClass: "bg-contrib-4",
-    description: "Requires 15+ commits",
-  },
-];
 
 export function ResultsPanel() {
   const { weeks, isLoadingGraph } = useDashboardData();
@@ -55,19 +18,16 @@ export function ResultsPanel() {
 
   return (
     <div className="flex h-full flex-col">
-      {/* Graph Container */}
       <div className="flex-1">
-        {/* Header with selection info */}
         <div className="mb-4 flex items-center justify-between">
           <p className="text-muted-foreground text-sm">
             Click and drag to select cells
           </p>
 
           <div className="flex items-center gap-3">
-            {/* Selection Info */}
             {selectedCells.size > 0 && (
               <>
-                <span className="text-muted-foreground text-sm">
+                <span className="text-muted-foreground text-sm tabular-nums">
                   <span className="text-foreground font-medium">
                     {selectedCells.size}
                   </span>{" "}
@@ -76,7 +36,7 @@ export function ResultsPanel() {
                 <button
                   type="button"
                   onClick={onClearSelection}
-                  className="text-accent hover:text-accent/80 text-sm font-medium transition-colors"
+                  className="text-accent hover:text-accent/80 focus-visible:ring-ring/50 cursor-pointer rounded px-1 py-0.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2"
                 >
                   Clear
                 </button>
@@ -84,12 +44,10 @@ export function ResultsPanel() {
               </>
             )}
 
-            {/* Tips Button */}
             <TipsPopover />
           </div>
         </div>
 
-        {/* Graph */}
         <div className="w-full overflow-x-auto">
           <ContributionGraph
             weeks={weeks}
@@ -101,34 +59,31 @@ export function ResultsPanel() {
         </div>
       </div>
 
-      {/* Color Guide Section - Beneath the graph */}
       <div className="border-border mt-8 border-t pt-6">
         <h3 className="text-foreground mb-4 text-sm font-medium">
           Contribution Levels
         </h3>
 
-        {/* Color Level Pills */}
         <div className="mb-5 flex flex-wrap gap-3">
-          {colorLevels.map((level) => (
+          {CONTRIBUTION_LEVELS.map((entry) => (
             <div
-              key={level.level}
-              title={level.description}
+              key={entry.level}
+              title={entry.description}
               className="bg-muted/30 border-border flex cursor-default items-center gap-2 rounded-full border px-3 py-1.5"
             >
               <div
-                className={`h-4 w-4 rounded-sm ${level.colorClass} border-border-muted border`}
+                className={`h-4 w-4 rounded-sm ${entry.colorClass} border-border-muted border`}
               />
               <span className="text-muted-foreground text-xs">
-                {level.name}
+                {entry.name}
               </span>
               <span className="text-foreground/70 font-mono text-xs">
-                {level.commits}
+                {entry.targetCommits}
               </span>
             </div>
           ))}
         </div>
 
-        {/* Warning Note */}
         <div className="bg-warning/10 border-warning/20 rounded-md border p-3">
           <div className="flex items-start gap-2">
             <AlertTriangleIcon className="text-warning mt-0.5 h-4 w-4 shrink-0" />

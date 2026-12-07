@@ -1,97 +1,141 @@
 import { useCallback, useMemo, useState } from "react";
-import type { ContributionWeek } from "@/components/ContributionGraph";
-import { generateRandomCells } from "@/lib/utils";
+import { getRandomEmptyDates } from "@/lib/contributions";
+import type { ContributionWeek } from "@/types/contributions";
 
 interface UseSelectionArgs {
   weeks: ContributionWeek[];
   year: number;
+  isLoading?: boolean;
+}
+
+type CellIntensity = number | { randomIntensity: number };
+type CellSelection = Map<string, CellIntensity>;
+
+function generateAutoSelection(
+  weeks: ContributionWeek[],
+  fillDensity: number
+): CellSelection {
+  return new Map(
+    getRandomEmptyDates(weeks, fillDensity * 10).map((date) => [
+      date,
+      { randomIntensity: Math.floor(Math.random() * 4) + 1 },
+    ])
+  );
+}
+
+function getCellIntensity(
+  cell: CellIntensity,
+  brushIntensity: number,
+  randomBrushIntensity: boolean
+): number {
+  if (typeof cell === "number") return cell;
+  return randomBrushIntensity ? cell.randomIntensity : brushIntensity;
 }
 
 /**
  * Owns local selection/brush state: which cells are selected, the active brush
  * intensity, and auto-mode (random fill) settings.
  *
- * Takes `year` to clear the selection when the year changes (as the original
- * did), and `weeks` to generate random cells. Note: unlike the original, an
- * active auto-mode also re-fills for the new year once its `weeks` load.
+ * Takes `year` to clear the selection when the year changes, and `weeks` to
+ * generate random cells. An active auto-mode re-fills for the new year once
+ * its `weeks` load.
  */
-export function useSelection({ weeks, year }: UseSelectionArgs) {
-  const [selectedCells, setSelectedCells] = useState<Map<string, number>>(
-    new Map()
-  );
+export function useSelection({
+  weeks,
+  year,
+  isLoading = false,
+}: UseSelectionArgs) {
+  const [selection, setSelection] = useState<CellSelection>(() => new Map());
   const [intensity, setIntensity] = useState(4);
   const [autoMode, setAutoMode] = useState(false);
+  const [randomBrushIntensity, setRandomBrushIntensity] = useState(false);
   const [fillDensity, setFillDensityState] = useState(5); // 1-10, maps to 10%-100%
 
-  // React's render-phase state-adjustment pattern (no effect / no extra render).
-  //
-  // Year change clears the selection immediately, but the new year's `weeks`
-  // aren't loaded yet (refetch is in flight). If auto mode is on we want the
-  // random fill to follow the new year, so we arm `pendingAutoRegen` and run it
-  // below once fresh `weeks` arrive. Scoped to year changes only, so the
-  // post-paint clear+refetch does not retrigger a fill.
   const [prevYear, setPrevYear] = useState(year);
   const [pendingAutoRegen, setPendingAutoRegen] = useState(false);
   if (prevYear !== year) {
     setPrevYear(year);
-    setSelectedCells(new Map());
+    setSelection(new Map());
     setPendingAutoRegen(autoMode);
   }
 
   const [prevWeeks, setPrevWeeks] = useState(weeks);
   if (prevWeeks !== weeks) {
     setPrevWeeks(weeks);
-    if (pendingAutoRegen && weeks.length > 0) {
+    if (pendingAutoRegen && autoMode && weeks.length > 0) {
       setPendingAutoRegen(false);
-      setSelectedCells(generateRandomCells(weeks, fillDensity * 10));
+      setSelection(generateAutoSelection(weeks, fillDensity));
     }
   }
 
   const clear = useCallback(() => {
-    setSelectedCells(new Map());
+    setSelection(new Map());
   }, []);
 
-  const toggleCell = useCallback((date: string, cellIntensity: number) => {
-    setSelectedCells((prev) => {
-      const next = new Map(prev);
-      if (
-        cellIntensity === 0 ||
-        (prev.has(date) && prev.get(date) === cellIntensity)
-      ) {
-        next.delete(date);
-      } else {
-        next.set(date, cellIntensity);
-      }
-      return next;
-    });
-  }, []);
+  const toggleCell = useCallback(
+    (date: string, cellIntensity: number) => {
+      setSelection((previous) => {
+        const next = new Map(previous);
+        const previousCell = previous.get(date);
+        const selectedIntensity =
+          previousCell === undefined
+            ? undefined
+            : getCellIntensity(previousCell, intensity, randomBrushIntensity);
+
+        if (cellIntensity === 0 || cellIntensity === selectedIntensity) {
+          next.delete(date);
+        } else {
+          next.set(date, cellIntensity);
+        }
+        return next;
+      });
+    },
+    [intensity, randomBrushIntensity]
+  );
 
   const setAutoModeEnabled = useCallback(
     (enabled: boolean) => {
       setAutoMode(enabled);
       if (enabled) {
-        setSelectedCells(generateRandomCells(weeks, fillDensity * 10));
+        const needsLoad = isLoading || weeks.length === 0;
+        setPendingAutoRegen(needsLoad);
+        if (needsLoad) {
+          clear();
+        } else {
+          setSelection(generateAutoSelection(weeks, fillDensity));
+        }
       } else {
-        setSelectedCells(new Map());
+        setPendingAutoRegen(false);
+        clear();
       }
     },
-    [weeks, fillDensity]
+    [isLoading, weeks, fillDensity, clear]
   );
 
   const setFillDensity = useCallback(
     (density: number) => {
       setFillDensityState(density);
-      if (autoMode) {
-        setSelectedCells(generateRandomCells(weeks, density * 10));
+      if (autoMode && !isLoading && weeks.length > 0) {
+        setSelection(generateAutoSelection(weeks, density));
       }
     },
-    [autoMode, weeks]
+    [autoMode, isLoading, weeks]
   );
 
   const randomize = useCallback(() => {
-    const randomCells = generateRandomCells(weeks, fillDensity * 10);
-    setSelectedCells(randomCells);
+    setSelection(generateAutoSelection(weeks, fillDensity));
   }, [weeks, fillDensity]);
+
+  const selectedCells = useMemo(
+    () =>
+      new Map(
+        Array.from(selection, ([date, cell]) => [
+          date,
+          getCellIntensity(cell, intensity, randomBrushIntensity),
+        ])
+      ),
+    [selection, intensity, randomBrushIntensity]
+  );
 
   return useMemo(
     () => ({
@@ -100,6 +144,8 @@ export function useSelection({ weeks, year }: UseSelectionArgs) {
       setIntensity,
       autoMode,
       setAutoMode: setAutoModeEnabled,
+      randomBrushIntensity,
+      setRandomBrushIntensity,
       fillDensity,
       setFillDensity,
       toggleCell,
@@ -111,6 +157,7 @@ export function useSelection({ weeks, year }: UseSelectionArgs) {
       intensity,
       autoMode,
       setAutoModeEnabled,
+      randomBrushIntensity,
       fillDensity,
       setFillDensity,
       toggleCell,

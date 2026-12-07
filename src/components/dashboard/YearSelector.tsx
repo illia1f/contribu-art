@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@/lib/utils";
 import { Select } from "@base-ui/react/select";
-import { ChevronDownIcon } from "@/components/icons/ChevronDownIcon";
 import { CheckIcon } from "@/components/icons/CheckIcon";
+import { ChevronDownIcon } from "@/components/icons/ChevronDownIcon";
+import { cn } from "@/lib/utils";
 
 interface YearSelectorProps {
   selectedYear: number;
@@ -19,8 +19,6 @@ export function YearSelector({
 }: YearSelectorProps) {
   const [open, setOpen] = useState(false);
   const currentYear = new Date().getFullYear();
-  // Show years from account creation year to current year
-  // If accountCreatedYear is missing or equals current year (stale session fallback), use 10 years back
   const hasValidCreatedYear =
     accountCreatedYear && accountCreatedYear < currentYear;
   const startYear = hasValidCreatedYear ? accountCreatedYear : currentYear - 9;
@@ -38,7 +36,7 @@ export function YearSelector({
       <Select.Root
         value={selectedYear.toString()}
         onValueChange={(value) => {
-          if (value) onYearChange(parseInt(value));
+          if (value) onYearChange(parseInt(value, 10));
         }}
         open={open}
         onOpenChange={setOpen}
@@ -46,10 +44,10 @@ export function YearSelector({
         <Select.Trigger
           id="year-select-trigger"
           className={cn(
-            "rounded-md px-3 py-2",
-            "bg-card border-border border",
-            "text-foreground text-left text-sm",
-            "focus:ring-ring/50 focus:border-ring focus:ring-2 focus:outline-none",
+            "w-full rounded-md px-3 py-2",
+            "bg-card border-border hover:border-muted-foreground/40 border transition-colors",
+            "text-foreground text-left text-sm tabular-nums",
+            "focus-visible:ring-ring/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:outline-none",
             "cursor-pointer",
             "flex items-center justify-between gap-2",
             "min-w-[100px]"
@@ -57,7 +55,12 @@ export function YearSelector({
         >
           <Select.Value className="truncate">{selectedYear}</Select.Value>
           <Select.Icon className="text-muted-foreground shrink-0">
-            <ChevronDownIcon className="h-4 w-4" />
+            <ChevronDownIcon
+              className={cn(
+                "h-4 w-4 transition-transform duration-200",
+                open && "rotate-180"
+              )}
+            />
           </Select.Icon>
         </Select.Trigger>
 
@@ -71,7 +74,7 @@ export function YearSelector({
           >
             <Select.Popup
               className={cn(
-                "bg-card border-border rounded-md border shadow-lg",
+                "bg-popover border-border rounded-md border shadow-lg",
                 "min-w-[var(--anchor-width)]",
                 "max-h-[300px]",
                 "flex flex-col",

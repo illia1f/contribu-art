@@ -1,10 +1,10 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState } from "react";
-import type { ContributionWeek } from "@/components/ContributionGraph";
-import type { Repository } from "@/app/api/repos/route";
 import { useContributionData } from "@/hooks/useContributionData";
 import { useRepositories } from "@/hooks/useRepositories";
+import type { ContributionWeek } from "@/types/contributions";
+import type { Repository } from "@/types/repos";
 
 interface DashboardDataValue {
   year: number;
@@ -19,7 +19,6 @@ interface DashboardDataValue {
 
 const DashboardDataContext = createContext<DashboardDataValue | null>(null);
 
-/** Owns the server data layer: the fetch key `year`, the graph, and the repo list. */
 export function DashboardDataProvider({ children }: React.PropsWithChildren) {
   const [year, setYear] = useState(new Date().getFullYear());
   const {

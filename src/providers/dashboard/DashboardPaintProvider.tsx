@@ -7,12 +7,13 @@ import { useDashboardEditor } from "./DashboardEditorProvider";
 import { useDashboardSelection } from "./DashboardSelectionProvider";
 
 interface DashboardPaintValue {
+  commitCount: number;
   isPainting: boolean;
   progress: number;
   total: number;
   message: string;
   isDone: boolean;
-  /** Start a paint using the current repo/cells/weeks/commit mode. */
+  isError: boolean;
   paint: () => void;
   close: () => void;
   viewProfile: () => void;
@@ -20,10 +21,6 @@ interface DashboardPaintValue {
 
 const DashboardPaintContext = createContext<DashboardPaintValue | null>(null);
 
-/**
- * Owns the paint state machine. Reads its inputs (repo, commit mode, cells,
- * weeks) from the outer providers, and wires `onSuccess` to refetch + clear.
- */
 export function DashboardPaintProvider({
   username,
   children,
@@ -38,39 +35,49 @@ export function DashboardPaintProvider({
   }, [clear, refetch]);
 
   const {
+    commitCount,
     isPainting,
     progress,
     total,
     message,
     isDone,
+    isError,
     paint,
     close,
     viewProfile,
-  } = usePaint({ onSuccess, username });
+  } = usePaint({
+    selectedCells,
+    weeks,
+    onSuccess,
+    onPartialError: refetch,
+    username,
+  });
 
-  // Bind the paint machine to the current editor/data state so consumers can
-  // trigger it with no arguments (matching the original `onPaint` callback).
   const handlePaint = useCallback(() => {
-    paint({ selectedRepo, selectedCells, weeks, commitMode });
-  }, [paint, selectedRepo, selectedCells, weeks, commitMode]);
+    paint({ selectedRepo, commitMode });
+  }, [paint, selectedRepo, commitMode]);
 
   const value = useMemo(
     () => ({
+      commitCount,
       isPainting,
       progress,
       total,
       message,
       isDone,
+      isError,
       paint: handlePaint,
       close,
       viewProfile,
     }),
     [
+      commitCount,
       isPainting,
       progress,
       total,
       message,
       isDone,
+      isError,
       handlePaint,
       close,
       viewProfile,

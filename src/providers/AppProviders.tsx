@@ -4,11 +4,11 @@ import { SessionProvider } from "next-auth/react";
 import { ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 
-interface ProvidersProps {
+interface AppProvidersProps {
   children: ReactNode;
 }
 
-export function Providers({ children }: ProvidersProps) {
+export function AppProviders({ children }: AppProvidersProps) {
   return (
     <SessionProvider>
       {children}

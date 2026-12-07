@@ -1,32 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { GitHubIcon } from "@/components/icons/GitHubIcon";
-import { cn } from "@/lib/utils";
-import { fetchGitHubRepoInfo } from "@/services/github";
-import { githubRepo, githubRepoUrl } from "@/config/github";
 import Link from "next/link";
-import { StarIcon } from "./icons/StarIcon";
+import { GitHubIcon } from "@/components/icons/GitHubIcon";
+import { StarIcon } from "@/components/icons/StarIcon";
+import { githubRepo, githubRepoUrl } from "@/config/github";
+import { useRepoStarCount } from "@/hooks/useRepoStarCount";
+import { cn } from "@/lib/utils";
 
 interface GitHubRepoLinkProps {
   className?: string;
 }
 
 export function GitHubRepoLink({ className }: GitHubRepoLinkProps) {
-  const [starCount, setStarCount] = useState<number | null>(null);
-
-  useEffect(() => {
-    fetchGitHubRepoInfo(githubRepo.owner, githubRepo.repo)
-      .then((data) => {
-        if (data.stargazers_count !== undefined) {
-          setStarCount(data.stargazers_count);
-        }
-      })
-      .catch((error) => {
-        console.error("Failed to fetch star count:", error);
-        // Silently fail - component will still render without star count
-      });
-  }, []);
+  const starCount = useRepoStarCount(githubRepo.owner, githubRepo.repo);
 
   return (
     <Link

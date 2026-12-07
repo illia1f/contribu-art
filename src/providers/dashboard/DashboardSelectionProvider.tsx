@@ -10,15 +10,11 @@ const DashboardSelectionContext = createContext<DashboardSelectionValue | null>(
   null
 );
 
-/**
- * Owns selection/brush state via `useSelection`, reading `weeks`/`year` from the
- * data provider. `useSelection` returns a memoized object, so no extra `useMemo`.
- */
 export function DashboardSelectionProvider({
   children,
 }: React.PropsWithChildren) {
-  const { year, weeks } = useDashboardData();
-  const selection = useSelection({ weeks, year });
+  const { year, weeks, isLoadingGraph } = useDashboardData();
+  const selection = useSelection({ weeks, year, isLoading: isLoadingGraph });
 
   return (
     <DashboardSelectionContext.Provider value={selection}>

@@ -1,11 +1,11 @@
-import { Header } from "@/components/Header";
-import { GitHubSignInButton } from "@/components/GitHubSignInButton";
+import { ReactNode } from "react";
+import { Header } from "@/components/layout/Header";
+import { Logo } from "@/components/layout/Logo";
+import { GitHubSignInButton } from "@/components/auth/GitHubSignInButton";
 import { ImageIcon } from "@/components/icons/ImageIcon";
 import { ClockIcon } from "@/components/icons/ClockIcon";
 import { ShieldIcon } from "@/components/icons/ShieldIcon";
 import { authMetadata } from "@/config/metadata";
-import { Logo } from "@/components/Logo";
-import { ReactNode } from "react";
 import {
   Card,
   CardHeader,
@@ -20,7 +20,6 @@ export const metadata = authMetadata;
 export default function AuthPage() {
   return (
     <div className="bg-surface relative flex min-h-screen flex-col overflow-hidden">
-      {/* Background decoration */}
       <div className="bg-contrib-4/5 pointer-events-none absolute top-[-10%] left-[-10%] h-[40%] w-[40%] rounded-full blur-[120px]" />
       <div className="bg-contrib-3/5 pointer-events-none absolute right-[-10%] bottom-[-10%] h-[40%] w-[40%] rounded-full blur-[120px]" />
 
@@ -46,7 +45,6 @@ export default function AuthPage() {
             <CardContent className="space-y-8 p-0">
               <GitHubSignInButton />
 
-              {/* Divider */}
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                   <Separator />
@@ -58,7 +56,6 @@ export default function AuthPage() {
                 </div>
               </div>
 
-              {/* Info */}
               <p className="text-text-subtle text-center text-[13px] leading-relaxed">
                 We need access to your repositories to create commits that paint
                 your contribution graph. Your data stays secure with GitHub

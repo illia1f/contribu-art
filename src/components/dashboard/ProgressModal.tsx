@@ -10,6 +10,7 @@ interface ProgressModalProps {
   total: number;
   message: string;
   isDone: boolean;
+  isError: boolean;
   onClose: () => void;
   onViewProfile: () => void;
 }
@@ -20,10 +21,10 @@ export function ProgressModal({
   total,
   message,
   isDone,
+  isError,
   onClose,
   onViewProfile,
 }: ProgressModalProps) {
-  // Prevent page navigation while in progress
   useEffect(() => {
     if (!isOpen || isDone) return;
 
@@ -38,19 +39,15 @@ export function ProgressModal({
   if (!isOpen) return null;
 
   const percentage = total > 0 ? Math.round((progress / total) * 100) : 0;
-  const hasError = message.toLowerCase().startsWith("error");
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
       <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
 
-      {/* Modal */}
       <div className="bg-surface-raised border-border relative mx-4 w-full max-w-md rounded-xl border p-8 shadow-2xl">
-        {/* Header */}
         <div className="mb-6 flex items-center gap-3">
           {isDone ? (
-            hasError ? (
+            isError ? (
               <div className="bg-danger/20 flex h-10 w-10 items-center justify-center rounded-full">
                 <span className="text-xl">❌</span>
               </div>
@@ -66,20 +63,19 @@ export function ProgressModal({
           )}
           <h2 className="text-text text-xl font-bold">
             {isDone
-              ? hasError
+              ? isError
                 ? "Painting Failed"
                 : "Painting Complete!"
               : "Painting Your Graph..."}
           </h2>
         </div>
 
-        {/* Progress bar */}
         <div className="mb-4">
           <div className="bg-surface-overlay h-3 overflow-hidden rounded-full">
             <div
               className={cn(
                 "h-full transition-all duration-300 ease-out",
-                hasError
+                isError
                   ? "bg-danger"
                   : "from-contrib-2 via-contrib-3 to-contrib-4 bg-gradient-to-r"
               )}
@@ -94,11 +90,10 @@ export function ProgressModal({
           </div>
         </div>
 
-        {/* Status message */}
         <p
           className={cn(
             "mb-6 rounded-lg p-3 text-sm",
-            hasError
+            isError
               ? "bg-danger/10 text-danger border-danger/20 border"
               : "bg-surface-overlay text-text-muted"
           )}
@@ -106,7 +101,6 @@ export function ProgressModal({
           {message}
         </p>
 
-        {/* Warning */}
         {!isDone && (
           <div className="bg-warning/10 border-warning/30 mb-6 rounded-lg border p-4">
             <div className="flex items-start gap-3">
@@ -123,9 +117,8 @@ export function ProgressModal({
           </div>
         )}
 
-        {isDone && !hasError && <StarCallout />}
+        {isDone && !isError && <StarCallout />}
 
-        {/* Actions */}
         {isDone && (
           <div className="flex gap-3">
             <button
@@ -140,7 +133,7 @@ export function ProgressModal({
             >
               Close
             </button>
-            {!hasError && (
+            {!isError && (
               <button
                 type="button"
                 onClick={onViewProfile}

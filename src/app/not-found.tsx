@@ -1,29 +1,22 @@
 import Link from "next/link";
-import { Header } from "@/components/Header";
+import { Header } from "@/components/layout/Header";
+import { CONTRIBUTION_COLOR_BY_INTENSITY } from "@/config/contributions";
 import { cn } from "@/lib/utils";
+
+const PATTERN_404 = [4, 4, 4, 4, 0, 4, 4, 4, 4, 0, 4, 0, 4, 0, 4] as const;
 
 export default function NotFound() {
   return (
     <div className="bg-surface flex min-h-screen flex-col">
       <Header />
       <main className="animate-in fade-in zoom-in flex flex-1 flex-col items-center justify-center p-6 text-center duration-500">
-        {/* Decorative 404 Grid */}
         <div className="mb-8 grid grid-cols-3 gap-1">
-          {/* A simple pixel art representation or abstract pattern */}
-          {[4, 4, 4, 4, 0, 4, 4, 4, 4, 0, 4, 0, 4, 0, 4].map((level, i) => (
+          {PATTERN_404.map((level, i) => (
             <div
               key={i}
               className={cn(
                 "hover:bg-accent h-6 w-6 rounded-[2px] transition-colors duration-500",
-                level === 0
-                  ? "bg-contrib-0"
-                  : level === 1
-                    ? "bg-contrib-1"
-                    : level === 2
-                      ? "bg-contrib-2"
-                      : level === 3
-                        ? "bg-contrib-3"
-                        : "bg-contrib-4"
+                CONTRIBUTION_COLOR_BY_INTENSITY[level]
               )}
             />
           ))}

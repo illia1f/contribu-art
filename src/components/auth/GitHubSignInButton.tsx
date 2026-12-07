@@ -1,11 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { track } from "@vercel/analytics";
 import { cn } from "@/lib/utils";
 import { GitHubIcon } from "@/components/icons/GitHubIcon";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 
 export function GitHubSignInButton({ className }: { className?: string }) {
@@ -15,7 +15,6 @@ export function GitHubSignInButton({ className }: { className?: string }) {
     setIsLoading(true);
     track("sign_in", { provider: "github" });
     try {
-      // Small delay to ensure the animation is visible before the redirect starts
       await signIn("github", { callbackUrl: "/" });
     } catch (error) {
       console.error("Sign in failed:", error);
