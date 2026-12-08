@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { track } from "@vercel/analytics";
 import { cn } from "@/lib/utils";
 import { GitHubIcon } from "@/components/icons/GitHubIcon";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,6 @@ export function GitHubSignInButton({ className }: { className?: string }) {
 
   const handleSignIn = async () => {
     setIsLoading(true);
-    track("sign_in", { provider: "github" });
     try {
       await signIn("github", { callbackUrl: "/" });
     } catch (error) {

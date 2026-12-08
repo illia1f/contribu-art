@@ -1,6 +1,5 @@
 "use client";
 
-import { track } from "@vercel/analytics";
 import Link from "next/link";
 import { StarIcon } from "@/components/icons/StarIcon";
 import { githubRepoUrl } from "@/config/github";
@@ -11,16 +10,6 @@ export function StarCallout() {
   const { shouldShow, dismiss } = useStarPrompt();
 
   if (!shouldShow) return null;
-
-  const handleStar = () => {
-    track("star_click");
-    dismiss();
-  };
-
-  const handleDismiss = () => {
-    track("star_dismiss");
-    dismiss();
-  };
 
   return (
     <div className="bg-surface-overlay border-border mb-6 rounded-lg border p-4">
@@ -38,7 +27,7 @@ export function StarCallout() {
               href={githubRepoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={handleStar}
+              onClick={dismiss}
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium",
                 "bg-accent text-surface hover:bg-accent/90",
@@ -50,7 +39,7 @@ export function StarCallout() {
             </Link>
             <button
               type="button"
-              onClick={handleDismiss}
+              onClick={dismiss}
               className="text-text-muted hover:text-text text-xs transition-colors"
             >
               Maybe later

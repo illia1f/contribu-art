@@ -1,6 +1,5 @@
 "use client";
 
-import { track } from "@vercel/analytics";
 import { cn } from "@/lib/utils";
 
 interface PaintButtonProps {
@@ -18,11 +17,6 @@ export function PaintButton({
   selectedCount,
   commitCount,
 }: PaintButtonProps) {
-  const handleClick = () => {
-    track("paint", { selectedCount });
-    onClick();
-  };
-
   const disabledHint = !disabled
     ? null
     : !hasSelectedRepo && selectedCount === 0
@@ -37,7 +31,7 @@ export function PaintButton({
     <div className="space-y-2">
       <button
         type="button"
-        onClick={handleClick}
+        onClick={onClick}
         disabled={disabled}
         className={cn(
           "focus-visible:ring-ring/60 focus-visible:ring-offset-background w-full rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-2",

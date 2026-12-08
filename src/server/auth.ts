@@ -1,6 +1,5 @@
 import NextAuth, { type Session } from "next-auth";
 import GitHub from "next-auth/providers/github";
-import { track } from "@vercel/analytics/server";
 import { NextResponse } from "next/server";
 
 export const { handlers, auth } = NextAuth({
@@ -38,13 +37,6 @@ export const { handlers, auth } = NextAuth({
         (token.accountCreatedYear as number | undefined) ??
         new Date().getFullYear();
       return session;
-    },
-  },
-  events: {
-    async signIn({ account }) {
-      await track("sign_in_success", {
-        provider: account?.provider ?? "unknown",
-      });
     },
   },
   pages: {
